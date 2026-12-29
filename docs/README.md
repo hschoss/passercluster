@@ -5,6 +5,8 @@ here is a deeper cut on one topic.
 
 ## Everyday
 
+- **[CLUSTER-HEALTH-TUTORIAL.md](CLUSTER-HEALTH-TUTORIAL.md)** — historical walkthrough; check commands and versions before use.
+
 - **[OPERATIONS.md](OPERATIONS.md)** — health board, reconcile flow, app URLs, daily change loop.
 - **[TROUBLESHOOTING.md](TROUBLESHOOTING.md)** — failure symptoms and the concrete fix.
 - **[COMMANDS.md](COMMANDS.md)** — copy-pasteable one-liners (Flux, kubectl, Talos, SOPS).

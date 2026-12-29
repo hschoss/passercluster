@@ -1,5 +1,7 @@
 # Tutorial: Cluster health & dashboards from schlaeptop
 
+> Historical operator notes. Commands and client versions must be checked against the current cluster before use.
+
 Everything you can check about the passercluster from your laptop, without
 touching the hardware. Grouped by layer: Talos (bare metal) → Kubernetes
 → Flux → Longhorn → apps.

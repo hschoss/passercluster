@@ -8,7 +8,9 @@ talos/*kubeconfig*
 talos/secrets.yaml
 !talos/*-template.yaml
 
-# Historic Talos config dumps
+# Historic and local Talos configs: may contain credentials
+/talos.old/
+/talos/patches/
 talos-*/
 /talosconfig
 /talosconfiG
