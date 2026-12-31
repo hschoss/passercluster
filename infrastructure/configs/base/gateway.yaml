@@ -47,7 +47,7 @@ spec:
         mode: Terminate
         certificateRefs:
           - kind: Secret
-            name: passer-lan-tls
+            name: passer-family-gateway-tls
       allowedRoutes:
         namespaces:
           from: All

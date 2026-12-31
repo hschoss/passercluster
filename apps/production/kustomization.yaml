@@ -9,6 +9,7 @@ resources:
   - ../base/paperless-ngx
   - ../base/authentik
   - ../base/passer-home
+  - ../base/passer-family-help
   - ../base/finance
   - ../base/sonnen
   - ../base/folding

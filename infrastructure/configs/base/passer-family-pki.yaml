@@ -1,0 +1,48 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: passer-family-root-ca
+  namespace: cert-manager
+spec:
+  isCA: true
+  commonName: Passer Family Root CA
+  secretName: passer-family-root-ca
+  duration: 87600h
+  renewBefore: 8760h
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+    rotationPolicy: Never
+  usages:
+    - cert sign
+    - crl sign
+  issuerRef:
+    name: selfsigned-bootstrap
+    kind: ClusterIssuer
+---
+apiVersion: cert-manager.io/v1
+kind: ClusterIssuer
+metadata:
+  name: passer-family-ca
+spec:
+  ca:
+    secretName: passer-family-root-ca
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: passer-family-gateway
+  namespace: envoy-gateway-system
+spec:
+  secretName: passer-family-gateway-tls
+  duration: 2160h
+  renewBefore: 720h
+  dnsNames:
+    - passer.lan
+    - '*.passer.lan'
+  usages:
+    - digital signature
+    - server auth
+  issuerRef:
+    name: passer-family-ca
+    kind: ClusterIssuer

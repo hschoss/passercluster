@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sicherer Zugriff auf Passer</title>
+<style>body{font-family:system-ui,sans-serif;max-width:48rem;margin:2rem auto;padding:0 1rem;line-height:1.55}code{overflow-wrap:anywhere;background:#eee;padding:.15rem}.hinweis{border-left:4px solid #a60;padding:.5rem 1rem;background:#fff8e6}li{margin:.65rem 0}</style></head>
+<body><h1>Sicherer Zugriff auf Passer</h1>
+<p>Für Adressen unter <code>passer.lan</code> verwendet Passer eine eigene Zertifizierungsstelle (CA). Du musst deren öffentliches Zertifikat auf jedem Gerät einmal installieren. Danach funktionieren HTTPS-Verbindungen zu den Passer-Diensten ohne Zertifikatswarnung.</p>
+<p class="hinweis"><strong>Wichtig:</strong> Eine vertraute CA kann Zertifikate auch für andere Websites ausstellen. Installiere diese CA nur auf einem Gerät, das du selbst kontrollierst, und prüfe den Fingerabdruck über einen unabhängigen, vertrauenswürdigen Kontakt mit dem Passer-Administrator. Eine unverschlüsselte HTTP-Seite allein bestätigt nicht die Echtheit des Downloads.</p>
+<p><a href="/passer-family-root-ca.crt" download>Öffentliches Passer-CA-Zertifikat herunterladen</a></p>
+<p>SHA-256-Fingerabdruck:<br><code>65:F1:B9:BB:8E:3F:67:54:B8:F4:D2:DF:3A:BB:4F:90:F9:F0:64:4A:46:B4:00:40:B5:EB:78:24:39:A7:47:B0</code></p>
+<h2>Firefox auf dem Computer</h2><ol>
+<li>Lade das Zertifikat herunter. Prüfe vor dem Vertrauen seinen SHA-256-Fingerabdruck und gleiche ihn unabhängig mit dem Administrator ab.</li>
+<li>Öffne Firefox-Einstellungen → Datenschutz &amp; Sicherheit. Scrolle zu <strong>Zertifikate</strong> und wähle <strong>Zertifikate anzeigen</strong>.</li>
+<li>Wähle <strong>Zertifizierungsstellen</strong> → <strong>Importieren</strong> und wähle die heruntergeladene Datei <code>passer-family-root-ca.crt</code>.</li>
+<li>Prüfe den Fingerabdruck im Zertifikatsdialog. Aktiviere ausschließlich <strong>Dieser CA vertrauen, um Websites zu identifizieren</strong>, und bestätige.</li>
+<li>Öffne <a href="https://passer.lan/">https://passer.lan/</a>. Die Adressleiste soll HTTPS ohne Zertifikatswarnung anzeigen. Danach kannst du auch die anderen Passer-Dienste über HTTPS öffnen.</li>
+</ol><p>Auf Mobiltelefonen und in anderen Browsern unterscheiden sich die Schritte; bitte den Administrator fragen. Für jeden Browser bzw. jedes Gerät kann eine separate Installation nötig sein. Außerhalb des Passer-Netzes muss das VPN verbunden sein.</p>
+<h2>Bei Problemen</h2><p>Gib keine Passwörter auf HTTP-Seiten ein. Prüfe die Adresse, VPN-Verbindung und Uhrzeit. Bei einer Zertifikatswarnung frage den Administrator und installiere kein unbekanntes Zertifikat.</p>
+<p><a href="/">Zurück zu Passer</a></p></body></html>

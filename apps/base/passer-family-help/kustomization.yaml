@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: passer-home
+resources:
+  - resources.yaml
+configMapGenerator:
+  - name: passer-family-https
+    files:
+      - sicherheit.html
+      - passer-family-root-ca.crt
+generatorOptions:
+  disableNameSuffixHash: true
