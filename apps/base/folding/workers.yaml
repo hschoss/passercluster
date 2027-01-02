@@ -1,0 +1,185 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: boinc-data-w01
+  namespace: folding
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: folding-w01
+  namespace: folding
+  labels:
+    app.kubernetes.io/name: folding-w01
+    power-tier: surplus
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: folding-w01
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: folding-w01
+        power-tier: surplus
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: passer-w-01
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 120
+      initContainers:
+      - name: install-account
+        image: 192.168.178.2:5050/sonnen-controller@sha256:b5f959e7f77bc0504fd6c43f8d632e716be8c8dd3c3ea98dbe6500045543abb4
+        command:
+        - sh
+        - -c
+        - "set -eu\nif [ ! -f /var/lib/boinc/account_www.worldcommunitygrid.org.xml\
+          \ ]; then\n  key=$(tr -d \"\\r\\n\" </secret/key)\n  umask 077\n  printf\
+          \ \"<account>\\n<master_url>https://www.worldcommunitygrid.org/</master_url>\\\
+          n<authenticator>%s</authenticator>\\n</account>\\n\" \"$key\" > /var/lib/boinc/account_www.worldcommunitygrid.org.xml\n\
+          fi\n"
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: &id001
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/boinc
+        - name: wcg-account
+          mountPath: /secret
+          readOnly: true
+      containers:
+      - name: boinc
+        image: boinc/client:latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: '2'
+            memory: 2Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: *id001
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/boinc
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: boinc-data-w01
+      - name: wcg-account
+        secret:
+          secretName: wcg-account
+          defaultMode: 288
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: boinc-data-w02
+  namespace: folding
+spec:
+  accessModes:
+  - ReadWriteOnce
+  storageClassName: longhorn
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: folding-w02
+  namespace: folding
+  labels:
+    app.kubernetes.io/name: folding-w02
+    power-tier: surplus
+spec:
+  replicas: 0
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: folding-w02
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: folding-w02
+        power-tier: surplus
+    spec:
+      nodeSelector:
+        kubernetes.io/hostname: passer-w-02
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 120
+      initContainers:
+      - name: install-account
+        image: 192.168.178.2:5050/sonnen-controller@sha256:b5f959e7f77bc0504fd6c43f8d632e716be8c8dd3c3ea98dbe6500045543abb4
+        command:
+        - sh
+        - -c
+        - "set -eu\nif [ ! -f /var/lib/boinc/account_www.worldcommunitygrid.org.xml\
+          \ ]; then\n  key=$(tr -d \"\\r\\n\" </secret/key)\n  umask 077\n  printf\
+          \ \"<account>\\n<master_url>https://www.worldcommunitygrid.org/</master_url>\\\
+          n<authenticator>%s</authenticator>\\n</account>\\n\" \"$key\" > /var/lib/boinc/account_www.worldcommunitygrid.org.xml\n\
+          fi\n"
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: &id001
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/boinc
+        - name: wcg-account
+          mountPath: /secret
+          readOnly: true
+      containers:
+      - name: boinc
+        image: boinc/client:latest
+        imagePullPolicy: IfNotPresent
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+          limits:
+            cpu: '2'
+            memory: 2Gi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities: *id001
+        volumeMounts:
+        - name: data
+          mountPath: /var/lib/boinc
+      volumes:
+      - name: data
+        persistentVolumeClaim:
+          claimName: boinc-data-w02
+      - name: wcg-account
+        secret:
+          secretName: wcg-account
+          defaultMode: 288

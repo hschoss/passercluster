@@ -45,3 +45,11 @@ spec:
             surplus_w    numeric
           );
         - CREATE INDEX IF NOT EXISTS decisions_decided_at_idx ON sonnen.decisions (decided_at DESC);
+        # postInitApplicationSQL runs as the postgres superuser, so everything
+        # above is created owned by postgres. Hand it to the app role, or the
+        # collector fails with "permission denied for schema sonnen".
+        # (Only runs at bootstrap; the live cluster was fixed by hand with
+        # the same three statements.)
+        - ALTER SCHEMA sonnen OWNER TO sonnen;
+        - ALTER TABLE sonnen.status OWNER TO sonnen;
+        - ALTER TABLE sonnen.decisions OWNER TO sonnen;

@@ -1,0 +1,110 @@
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: sonnen-boinc-preview
+  namespace: sonnen
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sonnen-boinc-preview
+  namespace: sonnen
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sonnen-boinc-preview
+  namespace: sonnen
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: sonnen-boinc-preview
+subjects:
+  - kind: ServiceAccount
+    name: sonnen-boinc-preview
+    namespace: sonnen
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: sonnen-boinc-preview
+  namespace: folding
+rules:
+  - apiGroups: ["apps"]
+    resources: ["deployments/scale"]
+    resourceNames: ["folding", "folding-w01", "folding-w02"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: sonnen-boinc-preview
+  namespace: folding
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: sonnen-boinc-preview
+subjects:
+  - kind: ServiceAccount
+    name: sonnen-boinc-preview
+    namespace: sonnen
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sonnen-boinc-preview
+  namespace: sonnen
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: sonnen-boinc-preview}
+  template:
+    metadata:
+      labels: {app: sonnen-boinc-preview}
+    spec:
+      serviceAccountName: sonnen-boinc-preview
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: preview
+          image: 192.168.178.2:5050/sonnen-controller@sha256:b5f959e7f77bc0504fd6c43f8d632e716be8c8dd3c3ea98dbe6500045543abb4
+          imagePullPolicy: IfNotPresent
+          command: ["python", "-m", "sonnen_power.surplus_preview"]
+          env:
+            - {name: PYTHONPATH, value: /app/src}
+            - {name: PYTHONDONTWRITEBYTECODE, value: "1"}
+            - name: PGUSER
+              valueFrom:
+                secretKeyRef: {name: sonnen-db, key: username}
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef: {name: sonnen-db, key: password}
+            - name: DATABASE_URL
+              value: "postgresql://$(PGUSER):$(PGPASSWORD)@sonnen-postgres-rw:5432/sonnen"
+          resources:
+            requests: {cpu: 10m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 192Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - name: code
+              mountPath: /app/src/sonnen_power/surplus_policy.py
+              subPath: surplus_policy.py
+              readOnly: true
+            - name: code
+              mountPath: /app/src/sonnen_power/surplus_preview.py
+              subPath: surplus_preview.py
+              readOnly: true
+      volumes:
+        - name: code
+          configMap: {name: sonnen-boinc-preview-code}

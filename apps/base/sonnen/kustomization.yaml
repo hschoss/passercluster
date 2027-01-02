@@ -9,3 +9,24 @@ resources:
   - decision-engine.yaml
   - sonnen-db.secret.yaml
   - sonnen-config-secret.secret.yaml
+  - node-metrics.yaml
+  - boinc-preview.yaml
+  - boinc-runtime.yaml
+configMapGenerator:
+  - name: sonnen-node-metrics
+    files:
+      - node_metrics.py
+  - name: sonnen-boinc-preview-code
+    files:
+      - surplus_policy.py
+      - surplus_preview.py
+  - name: sonnen-boinc-runtime-code
+    files:
+      - surplus_policy.py
+      - surplus_preview.py
+      - surplus_reconcile.py
+      - surplus_supervisor.py
+      - surplus_watchdog.py
+      - surplus_runtime.py
+generatorOptions:
+  disableNameSuffixHash: true

@@ -1,0 +1,49 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: sonnen-node-metrics
+  namespace: sonnen
+spec:
+  selector:
+    matchLabels: {app: sonnen-node-metrics}
+  template:
+    metadata:
+      labels: {app: sonnen-node-metrics}
+    spec:
+      automountServiceAccountToken: false
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: kubernetes.io/hostname
+                    operator: In
+                    values: [passer-w-01, passer-w-02, passer-w-03]
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: metrics
+          image: 192.168.178.2:5050/sonnen-controller@sha256:b5f959e7f77bc0504fd6c43f8d632e716be8c8dd3c3ea98dbe6500045543abb4
+          imagePullPolicy: IfNotPresent
+          command: ["python", "/monitor/node_metrics.py"]
+          env:
+            - name: NODE_NAME
+              valueFrom:
+                fieldRef: {fieldPath: spec.nodeName}
+          ports:
+            - {name: metrics, containerPort: 9827}
+          resources:
+            requests: {cpu: 5m, memory: 16Mi}
+            limits: {cpu: 50m, memory: 64Mi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: code, mountPath: /monitor, readOnly: true}
+      volumes:
+        - name: code
+          configMap: {name: sonnen-node-metrics}

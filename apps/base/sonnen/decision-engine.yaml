@@ -20,14 +20,10 @@ spec:
         power-tier: critical
     spec:
       serviceAccountName: sonnen-controller
-      imagePullSecrets:
-        - name: ghcr-pull
       containers:
         - name: decision-engine
-          image: ghcr.io/hschoss/sonnen-homelab-power-controller:dc5d122
-          # Keep Always in parallel with collector.yaml — same image tag,
-          # same rebuilt-twice history. See collector.yaml for context.
-          imagePullPolicy: Always
+          image: 192.168.178.2:5050/sonnen-controller@sha256:2ec38130f2c9859ed021e74202b96517980dc041cf351a48371af987afb47f3d
+          imagePullPolicy: IfNotPresent
           command: ["python", "scripts/run_decision_engine.py"]
           envFrom:
             - configMapRef:
@@ -54,4 +50,3 @@ spec:
             limits:
               cpu: 200m
               memory: 128Mi
-      # See collector.yaml for the imagePullSecrets note.

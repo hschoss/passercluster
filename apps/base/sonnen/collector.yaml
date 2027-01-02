@@ -19,16 +19,10 @@ spec:
         app: sonnen-collector
         power-tier: critical
     spec:
-      imagePullSecrets:
-        - name: ghcr-pull
       containers:
         - name: collector
-          image: ghcr.io/hschoss/sonnen-homelab-power-controller:dc5d122
-          # Always: the first dc5d122 image on GHCR was built before
-          # scripts/run_collector.py was in the context, giving pods a
-          # python: can't open file error. The rebuilt image carries the
-          # same tag; IfNotPresent would keep the stale local cache.
-          imagePullPolicy: Always
+          image: 192.168.178.2:5050/sonnen-controller@sha256:2ec38130f2c9859ed021e74202b96517980dc041cf351a48371af987afb47f3d
+          imagePullPolicy: IfNotPresent
           command: ["python", "scripts/run_collector.py"]
           envFrom:
             - configMapRef:
@@ -55,5 +49,3 @@ spec:
             limits:
               cpu: 200m
               memory: 128Mi
-      # If the GHCR package is private, add `imagePullSecrets: [{name: ghcr-pull}]`
-      # here and create a dockerconfigjson Secret with a GitHub PAT (read:packages).
